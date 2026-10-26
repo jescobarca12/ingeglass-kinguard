@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.log
+
+# Material de referencia, fuera del repositorio
+Cotizacion-*.pdf
+INGEGLASS-Cortafuego-Kinguard*.html
