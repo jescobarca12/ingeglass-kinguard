@@ -7,8 +7,8 @@ solicitante y el aviso del lead al equipo comercial.
 ## Estructura
 
 ```
-web/   Frontend (Vite): index.html, src/main.js, src/styles.css, public/img/
-api/   Backend (Express + TypeScript)
+web/     Frontend (Vite): index.html, src/main.js, src/styles.css, public/img/
+server/  Backend (Express + TypeScript)
   src/routes/        rutas HTTP
   src/controllers/   orquestan cada petición
   src/services/      base de datos y correo
@@ -17,7 +17,9 @@ api/   Backend (Express + TypeScript)
   src/db/            conexión, esquema SQL y migración
 ```
 
-En producción un solo proceso Node entrega el frontend compilado y la API (`/api/*`).
+En Vercel, el frontend compilado (`web/dist`) se sirve como sitio estático y `/api/*` llega a la
+función serverless `api/index.js`, que carga la app Express de `server/dist`.
+Fuera de Vercel, `npm start` levanta un solo proceso Node que entrega ambos.
 
 ## Requisitos
 
@@ -28,19 +30,19 @@ En producción un solo proceso Node entrega el frontend compilado y la API (`/ap
 
 ```bash
 npm install
-cp api/.env.example api/.env   # completar DATABASE_URL como mínimo
+cp server/.env.example server/.env   # completar DATABASE_URL como mínimo
 npm run db:migrate
-npm run dev:api                # API en http://localhost:3000
+npm run dev:server             # API en http://localhost:3000
 npm run dev:web                # Frontend en http://localhost:5173
 ```
 
 Sin SMTP configurado, los correos no se envían: se muestran en la consola de la API.
 
-## Variables de entorno (`api/.env`)
+## Variables de entorno (`server/.env` en local, panel de Vercel en producción)
 
 | Variable | Para qué sirve |
 | --- | --- |
-| `DATABASE_URL` | Cadena de conexión de PostgreSQL |
+| `DATABASE_URL` | Cadena de conexión de PostgreSQL (en Neon, la URL *pooled*) |
 | `PORT` | Puerto de la API (por defecto 3000) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Servidor de correo saliente |
 | `MAIL_FROM` | Remitente que ve el cliente |
@@ -57,11 +59,18 @@ Sin SMTP configurado, los correos no se envían: se muestran en la consola de la
 Límite: 10 solicitudes por IP cada 15 minutos. Si la API falla, el formulario ofrece el
 envío manual (Gmail, WhatsApp o correo) como respaldo.
 
-## Producción (Render + Neon)
+## Producción (Vercel + Neon)
 
-1. Crear la base de datos en [Neon](https://neon.tech) y copiar la cadena de conexión.
-2. En [Render](https://render.com): **New → Blueprint**, elegir este repositorio (usa `render.yaml`).
-3. Completar las variables de entorno. La tabla se crea sola al arrancar.
+1. Crear la base de datos en [Neon](https://neon.tech) y copiar la cadena de conexión **pooled**.
+2. Crear la tabla una sola vez, desde un equipo con el repositorio:
+   `DATABASE_URL="<url de Neon>" npm run db:migrate`
+3. En [Vercel](https://vercel.com): **Add New → Project**, importar este repositorio.
+   La configuración sale de `vercel.json`; no hay que cambiar nada en el formulario de Vercel.
+4. En **Settings → Environment Variables**, cargar las variables de la tabla de arriba y volver a desplegar.
+5. Dominio: **Settings → Domains**, agregar el subdominio y crear en el DNS el CNAME que indica Vercel.
+
+Notas de serverless: cada función abre una sola conexión a la base de datos, y el límite de
+10 solicitudes por IP es aproximado (cada instancia cuenta por separado).
 
 ## Consultar las solicitudes
 
