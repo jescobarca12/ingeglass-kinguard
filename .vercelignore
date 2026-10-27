@@ -1,0 +1,9 @@
+# Qué NO se sube cuando se despliega con la CLI de Vercel
+node_modules
+dist
+.env
+**/.env
+*.log
+Cotizacion-*.pdf
+INGEGLASS-Cortafuego-Kinguard*.html
+graphify-out
