@@ -13,6 +13,8 @@ export const config = {
   isProd: process.env.NODE_ENV === "production",
   databaseUrl: required("DATABASE_URL"),
   corsOrigins: list(process.env.CORS_ORIGINS),
+  // Dirección pública del sitio: logo y enlaces de los correos.
+  siteUrl: (process.env.SITE_URL ?? "https://ingeglass-kinguard.vercel.app").replace(/\/+$/, ""),
   mail: {
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT ?? 465),
